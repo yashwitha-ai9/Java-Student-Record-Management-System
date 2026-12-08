@@ -1,0 +1,19 @@
+# Java compiled files
+*.class
+out/
+
+# Maven build files
+target/
+
+# Local H2 database
+backend/student-management/data/
+*.mv.db
+*.trace.db
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
