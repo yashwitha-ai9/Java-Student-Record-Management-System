@@ -1,4 +1,3 @@
-
 # Student Record Management System
 
 A Java-based Student Record Management System built using Core Java, Spring Boot, Spring Data JPA, and H2 Database. The application allows users to manage student records through a web-based dashboard.
@@ -16,6 +15,34 @@ A Java-based Student Record Management System built using Core Java, Spring Boot
   - Total departments
 - Persistent data storage using H2 Database
 - RESTful API integration between frontend and backend
+- Interactive web-based dashboard
+- Edit student details using a pre-filled form
+
+## Application Screenshots
+
+### 1. Dashboard
+
+![Dashboard](screenshots/01-dashboard.png)
+
+### 2. Add Student
+
+![Add Student](screenshots/02-add-student.png)
+
+### 3. Search Students
+
+![Search Students](screenshots/03-search-students.png)
+
+### 4. Edit Student
+
+![Edit Student](screenshots/04-edit-student.png)
+
+### 5. Delete Confirmation
+
+![Delete Confirmation](screenshots/05-delete-confirmation.png)
+
+### 6. Delete Success
+
+![Delete Success](screenshots/06-delete-success.png)
 
 ## Technologies Used
 
@@ -66,6 +93,14 @@ Java-Student-Record-Management-System/
 │   └── script.js
 │
 ├── data/
+├── screenshots/
+│   ├── 01-dashboard.png
+│   ├── 02-add-student.png
+│   ├── 03-search-students.png
+│   ├── 04-edit-student.png
+│   ├── 05-delete-confirmation.png
+│   └── 06-delete-success.png
+│
 ├── .gitignore
 └── README.md
 ```
@@ -76,6 +111,7 @@ Java-Student-Record-Management-System/
 
 - Java 21 or later
 - Internet connection for the initial Maven dependency downloads
+- Git
 
 ### Steps
 
