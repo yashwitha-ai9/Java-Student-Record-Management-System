@@ -2,48 +2,72 @@
 const API_URL = "/api/students";
 
 let students = [];
+let editingId = null;
 
 const form = document.getElementById("studentForm");
 
+const nameInput = document.getElementById("studentName");
+const departmentInput = document.getElementById("department");
+const yearInput = document.getElementById("year");
+const marksInput = document.getElementById("marks");
+
+const submitButton = form.querySelector('button[type="submit"]');
+
+// Create a Cancel Editing button
+const cancelButton = document.createElement("button");
+cancelButton.type = "button";
+cancelButton.textContent = "Cancel Editing";
+cancelButton.id = "cancelEditButton";
+cancelButton.style.display = "none";
+
+submitButton.insertAdjacentElement("afterend", cancelButton);
+
+// Scroll to the student form
 function showForm() {
     document.getElementById("add-student").scrollIntoView({
         behavior: "smooth"
     });
 }
 
+// Update dashboard statistics
 function updateDashboard() {
     document.getElementById("totalStudents").textContent =
         students.length;
 
     const average = students.length
-        ? students.reduce((sum, s) => sum + s.marks, 0) / students.length
+        ? students.reduce((sum, student) => sum + Number(student.marks), 0)
+            / students.length
         : 0;
 
     document.getElementById("averageMarks").textContent =
         average.toFixed(1);
 
     const departments = new Set(
-        students.map(s => s.department.toLowerCase())
+        students.map(student => student.department.toLowerCase())
     );
 
     document.getElementById("totalDepartments").textContent =
         departments.size;
 }
 
+// Display student records
 function displayStudents(list = students) {
     const table = document.getElementById("studentTable");
+
     table.innerHTML = "";
 
     list.forEach(student => {
         const row = document.createElement("tr");
 
-        [
+        const values = [
             student.id,
             student.name,
             student.department,
             student.year,
             student.marks
-        ].forEach(value => {
+        ];
+
+        values.forEach(value => {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.appendChild(cell);
@@ -54,127 +78,174 @@ function displayStudents(list = students) {
         const editButton = document.createElement("button");
         editButton.textContent = "Edit";
         editButton.className = "edit-btn";
-        editButton.addEventListener("click", () =>
-            editStudent(student.id)
-        );
+
+        editButton.addEventListener("click", () => {
+            editStudent(student.id);
+        });
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete";
         deleteButton.className = "delete-btn";
-        deleteButton.addEventListener("click", () =>
-            deleteStudent(student.id)
-        );
+
+        deleteButton.addEventListener("click", () => {
+            deleteStudent(student.id);
+        });
 
         actions.append(editButton, deleteButton);
         row.appendChild(actions);
+
         table.appendChild(row);
     });
 
     updateDashboard();
 }
 
+// Load students from the backend
 async function loadStudents() {
     try {
         const response = await fetch(API_URL);
 
         if (!response.ok) {
-            throw new Error("Could not load students");
+            throw new Error("Unable to load student records.");
         }
 
         students = await response.json();
+
         displayStudents();
+
     } catch (error) {
-        console.error(error);
-        alert("Unable to load students. Check that Spring Boot is running.");
+        console.error("Error loading students:", error);
+        alert("Could not load students. Please check the server.");
     }
 }
 
+// Add or update student
 form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const name = document.getElementById("studentName").value.trim();
-    const department = document.getElementById("department").value.trim();
-    const year = Number(document.getElementById("year").value);
-    const marks = Number(document.getElementById("marks").value);
+    const name = nameInput.value.trim();
+    const department = departmentInput.value.trim();
+    const year = Number(yearInput.value);
+    const marks = Number(marksInput.value);
 
-    if (!name || !department || year < 1 || year > 4 ||
-        marks < 0 || marks > 100) {
+    if (
+        !name ||
+        !department ||
+        !Number.isInteger(year) ||
+        year < 1 ||
+        year > 4 ||
+        !Number.isFinite(marks) ||
+        marks < 0 ||
+        marks > 100
+    ) {
         alert("Please enter valid student details.");
         return;
     }
 
-    const student = { name, department, year, marks };
+    const studentData = {
+        name,
+        department,
+        year,
+        marks
+    };
 
     try {
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(student)
-        });
+        let response;
 
-        if (!response.ok) {
-            throw new Error("Unable to add student");
+        if (editingId !== null) {
+            // Update existing student
+            response = await fetch(`${API_URL}/${editingId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(studentData)
+            });
+
+        } else {
+            // Add new student
+            response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(studentData)
+            });
         }
 
-        form.reset();
+        if (!response.ok) {
+            throw new Error("Unable to save student details.");
+        }
+
+        const wasEditing = editingId !== null;
+
+        resetForm();
         await loadStudents();
-        alert("Student added successfully!");
+
+        alert(
+            wasEditing
+                ? "Student updated successfully!"
+                : "Student added successfully!"
+        );
+
     } catch (error) {
-        console.error(error);
-        alert("Failed to add student.");
+        console.error("Error saving student:", error);
+        alert("Something went wrong while saving student details.");
     }
 });
 
-async function editStudent(id) {
-    const student = students.find(s => s.id === id);
-    if (!student) return;
+// Fill the form with existing student details
+function editStudent(id) {
+    const student = students.find(
+        s => String(s.id) === String(id)
+    );
 
-    const name = prompt("Enter new name:", student.name);
-    if (name === null) return;
-
-    const department = prompt("Enter new department:", student.department);
-    if (department === null) return;
-
-    const yearInput = prompt("Enter new year (1-4):", student.year);
-    if (yearInput === null) return;
-
-    const marksInput = prompt("Enter new marks (0-100):", student.marks);
-    if (marksInput === null) return;
-
-    const year = Number(yearInput);
-    const marks = Number(marksInput);
-
-    if (!name.trim() || !department.trim() ||
-        !Number.isInteger(year) || year < 1 || year > 4 ||
-        !Number.isFinite(marks) || marks < 0 || marks > 100) {
-        alert("Invalid details. Student was not updated.");
+    if (!student) {
+        alert("Student not found.");
         return;
     }
 
-    try {
-        const response = await fetch(`${API_URL}/${id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                name: name.trim(),
-                department: department.trim(),
-                year,
-                marks
-            })
-        });
+    editingId = student.id;
 
-        if (!response.ok) {
-            throw new Error("Unable to update student");
-        }
+    nameInput.value = student.name;
+    departmentInput.value = student.department;
+    yearInput.value = student.year;
+    marksInput.value = student.marks;
 
-        await loadStudents();
-        alert("Student updated successfully!");
-    } catch (error) {
-        console.error(error);
-        alert("Failed to update student.");
+    submitButton.textContent = "Update Student";
+    cancelButton.style.display = "inline-block";
+
+    const heading = document.querySelector("#add-student h2");
+
+    if (heading) {
+        heading.textContent = "Edit Student";
+    }
+
+    showForm();
+}
+
+// Reset form and exit editing mode
+function resetForm() {
+    form.reset();
+
+    editingId = null;
+
+    submitButton.textContent = "Save Student";
+    cancelButton.style.display = "none";
+
+    const heading = document.querySelector("#add-student h2");
+
+    if (heading) {
+        heading.textContent = "Add Student";
     }
 }
 
+// Cancel editing
+cancelButton.addEventListener("click", function() {
+    resetForm();
+});
+
+// Delete student
 async function deleteStudent(id) {
     if (!confirm("Are you sure you want to delete this student?")) {
         return;
@@ -186,19 +257,26 @@ async function deleteStudent(id) {
         });
 
         if (!response.ok) {
-            throw new Error("Unable to delete student");
+            throw new Error("Unable to delete student.");
+        }
+
+        if (String(editingId) === String(id)) {
+            resetForm();
         }
 
         await loadStudents();
+
         alert("Student deleted successfully!");
+
     } catch (error) {
-        console.error(error);
-        alert("Failed to delete student.");
+        console.error("Error deleting student:", error);
+        alert("Something went wrong while deleting the student.");
     }
 }
 
+// Search students
 document.getElementById("searchInput").addEventListener("input", function() {
-    const query = this.value.toLowerCase();
+    const query = this.value.toLowerCase().trim();
 
     const filtered = students.filter(student =>
         String(student.id).includes(query) ||
@@ -209,4 +287,5 @@ document.getElementById("searchInput").addEventListener("input", function() {
     displayStudents(filtered);
 });
 
+// Load records when the page opens
 loadStudents();
