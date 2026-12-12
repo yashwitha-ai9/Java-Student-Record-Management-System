@@ -1,6 +1,14 @@
 # Student Record Management System
 
-A Java-based Student Record Management System built using Core Java, Spring Boot, Spring Data JPA, and H2 Database. The application allows users to manage student records through a web-based dashboard.
+A Java-based Student Record Management System built using Java 21, Spring Boot, Spring Data JPA, and PostgreSQL. The application provides an interactive web dashboard to manage student records, including adding, viewing, searching, updating, and deleting student information.
+
+## Live Demo
+
+**[Open Student Record Management System](https://student-record-management-system-ihvy.onrender.com)**
+
+The application is deployed using Render and uses Neon PostgreSQL for cloud database storage.
+
+> Note: The free Render instance may take around 50 seconds or more to respond after periods of inactivity.
 
 ## Features
 
@@ -13,7 +21,7 @@ A Java-based Student Record Management System built using Core Java, Spring Boot
   - Total number of students
   - Average marks
   - Total departments
-- Persistent data storage using H2 Database
+- Persistent data storage
 - RESTful API integration between frontend and backend
 - Interactive web-based dashboard
 - Edit student details using a pre-filled form
@@ -51,7 +59,9 @@ A Java-based Student Record Management System built using Core Java, Spring Boot
 - Spring Boot 4.2.0
 - Spring Web MVC
 - Spring Data JPA
-- H2 Database
+- Hibernate ORM
+- H2 Database (local development)
+- PostgreSQL (production database)
 - Maven
 
 ### Frontend
@@ -59,15 +69,44 @@ A Java-based Student Record Management System built using Core Java, Spring Boot
 - CSS3
 - JavaScript
 
-### Tools
+### Deployment and Tools
+- Docker
+- Render
+- Neon PostgreSQL
 - Visual Studio Code
 - Git
 - GitHub
+
+## Application Architecture
+
+### Local Development
+
+The application uses a file-based H2 database during local development.
+
+### Production Deployment
+
+The application is containerized using Docker and deployed on Render. Neon PostgreSQL provides persistent cloud database storage.
+
+```text
+             User Browser
+                  |
+                  v
+          Spring Boot App
+             (Render)
+                  |
+                  v
+          Spring Data JPA
+                  |
+                  v
+          Neon PostgreSQL
+```
 
 ## Project Structure
 
 ```text
 Java-Student-Record-Management-System/
+│
+├── Dockerfile
 │
 ├── backend/
 │   └── student-management/
@@ -105,12 +144,12 @@ Java-Student-Record-Management-System/
 └── README.md
 ```
 
-## How to Run the Web Application
+## How to Run the Web Application Locally
 
 ### Prerequisites
 
 - Java 21 or later
-- Internet connection for the initial Maven dependency downloads
+- Internet connection for initial Maven dependency downloads
 - Git
 
 ### Steps
@@ -137,11 +176,13 @@ On Windows PowerShell:
 
 **4. Open the application**
 
-Visit the following URL in your browser:
+Visit:
 
 ```text
 http://localhost:8080
 ```
+
+The default local configuration uses the H2 file-based database.
 
 ## REST API Endpoints
 
@@ -155,16 +196,28 @@ http://localhost:8080
 
 ## Database
 
-The application uses H2 Database with Spring Data JPA for data persistence.
+The application supports two database configurations:
 
-Student records are stored in a file-based database, allowing data to remain available after restarting the application.
+- **H2 Database:** Used for local development and testing.
+- **PostgreSQL:** Used in production through Neon PostgreSQL.
+
+Spring Data JPA and Hibernate handle database operations and entity management.
+
+Production database credentials are configured through environment variables and are not stored in the source code.
+
+## Deployment
+
+- **Containerization:** Docker
+- **Application Hosting:** Render
+- **Cloud Database:** Neon PostgreSQL
+- **Source Code:** GitHub
 
 ## Future Improvements
 
-- Public cloud deployment
 - User authentication and authorization
 - Improved input validation and error handling
 - Enhanced dashboard and reporting features
+- Additional student performance analytics
 
 ## Author
 
